@@ -1,0 +1,806 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamPro - Online Examination System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .question-card {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .timer {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-2xl font-bold">ExamPro</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="userDisplay" class="hidden bg-white/20 px-4 py-2 rounded-full"></span>
+                    <button id="logoutBtn" class="hidden bg-white text-purple-600 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="fade-in">
+            <div class="max-w-md mx-auto">
+                <div class="bg-white rounded-2xl shadow-2xl p-8 card-hover">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold text-gray-800 mb-2">Welcome to ExamPro</h1>
+                        <p class="text-gray-600">Enter your details to continue</p>
+                    </div>
+                    <form id="loginForm" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                            <input type="text" id="studentName" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                            <input type="email" id="studentEmail" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Student ID</label>
+                            <input type="text" id="studentId" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition">
+                        </div>
+                        <button type="submit" class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                            Start Examination
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboardScreen" class="hidden fade-in">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">Available Examinations</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="selectExam('javascript')">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">JavaScript Fundamentals</h3>
+                        <span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-semibold">10 Questions</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">Test your knowledge of JavaScript basics and advanced concepts</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span>⏱️ 15 minutes</span>
+                        <span>📊 <span id="jsAttempts">0</span> attempts</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="selectExam('python')">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Python Programming</h3>
+                        <span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-semibold">10 Questions</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">Assess your Python programming skills and knowledge</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span>⏱️ 15 minutes</span>
+                        <span>📊 <span id="pyAttempts">0</span> attempts</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="selectExam('database')">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Database Management</h3>
+                        <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-sm font-semibold">10 Questions</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">Master database concepts and SQL queries</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span>⏱️ 15 minutes</span>
+                        <span>📊 <span id="dbAttempts">0</span> attempts</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Your Exam History</h2>
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="gradient-bg text-white">
+                                <tr>
+                                    <th class="px-6 py-4 text-left">Exam</th>
+                                    <th class="px-6 py-4 text-left">Date</th>
+                                    <th class="px-6 py-4 text-left">Score</th>
+                                    <th class="px-6 py-4 text-left">Percentage</th>
+                                    <th class="px-6 py-4 text-left">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable" class="divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">No exam history yet. Start your first exam!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam Screen -->
+        <div id="examScreen" class="hidden fade-in">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800" id="examTitle"></h2>
+                            <p class="text-gray-600">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold text-purple-600 timer" id="timer">15:00</div>
+                            <p class="text-sm text-gray-600">Time Remaining</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="bg-gray-200 rounded-full h-3">
+                            <div id="progressBar" class="gradient-bg h-3 rounded-full progress-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="questionContainer" class="question-card"></div>
+                    
+                    <div class="flex items-center justify-between mt-8">
+                        <button id="prevBtn" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition" onclick="previousQuestion()">Previous</button>
+                        <button id="nextBtn" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition" onclick="nextQuestion()">Next</button>
+                        <button id="submitBtn" class="hidden bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition" onclick="submitExam()">Submit Exam</button>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Question Navigation</h3>
+                    <div id="questionNav" class="grid grid-cols-10 gap-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden fade-in">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-2xl p-8 mb-6">
+                    <div class="text-center mb-8">
+                        <div class="inline-block p-4 bg-green-100 rounded-full mb-4">
+                            <svg class="w-16 h-16 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Exam Completed!</h2>
+                        <p class="text-gray-600">Here are your results</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="result-card rounded-xl p-6 text-white text-center">
+                            <div class="text-4xl font-bold mb-2" id="finalScore">0</div>
+                            <div class="text-sm opacity-90">Total Score</div>
+                        </div>
+                        <div class="stats-card rounded-xl p-6 text-white text-center">
+                            <div class="text-4xl font-bold mb-2" id="finalPercentage">0%</div>
+                            <div class="text-sm opacity-90">Percentage</div>
+                        </div>
+                        <div class="gradient-bg rounded-xl p-6 text-white text-center">
+                            <div class="text-4xl font-bold mb-2" id="timeTaken">0:00</div>
+                            <div class="text-sm opacity-90">Time Taken</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-gray-50 rounded-xl p-6">
+                            <h3 class="font-bold text-gray-800 mb-4">Performance Breakdown</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Correct Answers</span>
+                                    <span class="font-bold text-green-600" id="correctCount">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Wrong Answers</span>
+                                    <span class="font-bold text-red-600" id="wrongCount">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Unanswered</span>
+                                    <span class="font-bold text-gray-600" id="unansweredCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-xl p-6">
+                            <h3 class="font-bold text-gray-800 mb-4">Exam Statistics</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Total Attempts</span>
+                                    <span class="font-bold text-purple-600" id="totalAttempts">1</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Best Score</span>
+                                    <span class="font-bold text-blue-600" id="bestScore">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Average Score</span>
+                                    <span class="font-bold text-indigo-600" id="avgScore">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-xl p-6 mb-6">
+                        <h3 class="font-bold text-gray-800 mb-4">Answer Review</h3>
+                        <div id="answerReview" class="space-y-4"></div>
+                    </div>
+                    
+                    <div class="flex justify-center space-x-4">
+                        <button onclick="backToDashboard()" class="bg-gray-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-gray-700 transition">Back to Dashboard</button>
+                        <button onclick="retakeExam()" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition">Retake Exam</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database Simulation using LocalStorage
+        class ExamDatabase {
+            constructor() {
+                this.initDatabase();
+            }
+            
+            initDatabase() {
+                if (!localStorage.getItem('examDB')) {
+                    localStorage.setItem('examDB', JSON.stringify({
+                        students: {},
+                        examResults: []
+                    }));
+                }
+            }
+            
+            getDB() {
+                return JSON.parse(localStorage.getItem('examDB'));
+            }
+            
+            saveDB(db) {
+                localStorage.setItem('examDB', JSON.stringify(db));
+            }
+            
+            addStudent(student) {
+                const db = this.getDB();
+                if (!db.students[student.id]) {
+                    db.students[student.id] = student;
+                    this.saveDB(db);
+                }
+                return db.students[student.id];
+            }
+            
+            addExamResult(result) {
+                const db = this.getDB();
+                db.examResults.push(result);
+                this.saveDB(db);
+            }
+            
+            getStudentResults(studentId) {
+                const db = this.getDB();
+                return db.examResults.filter(r => r.studentId === studentId);
+            }
+            
+            getExamAttempts(studentId, examType) {
+                const db = this.getDB();
+                return db.examResults.filter(r => r.studentId === studentId && r.examType === examType).length;
+            }
+            
+            getAllExamAttempts(examType) {
+                const db = this.getDB();
+                return db.examResults.filter(r => r.examType === examType).length;
+            }
+        }
+
+        const db = new ExamDatabase();
+        
+        // Question Banks
+        const questionBanks = {
+            javascript: [
+                {
+                    question: "What is the correct syntax to output 'Hello World' in JavaScript?",
+                    options: ["echo 'Hello World';", "console.log('Hello World');", "print('Hello World');", "printf('Hello World');"],
+                    correct: 1
+                },
+                {
+                    question: "Which method is used to add an element at the end of an array?",
+                    options: ["push()", "pop()", "shift()", "unshift()"],
+                    correct: 0
+                },
+                {
+                    question: "What does 'NaN' stand for in JavaScript?",
+                    options: ["Not a Null", "Not a Number", "New and Null", "None of the above"],
+                    correct: 1
+                },
+                {
+                    question: "Which operator is used for strict equality in JavaScript?",
+                    options: ["==", "===", "=", "!="],
+                    correct: 1
+                },
+                {
+                    question: "What is the correct way to declare a variable in JavaScript ES6?",
+                    options: ["var x;", "let x;", "const x;", "All of the above"],
+                    correct: 3
+                },
+                {
+                    question: "Which method removes the last element from an array?",
+                    options: ["pop()", "push()", "shift()", "delete()"],
+                    correct: 0
+                },
+                {
+                    question: "What is a closure in JavaScript?",
+                    options: ["A function with no return value", "A function inside another function with access to outer scope", "A loop structure", "An array method"],
+                    correct: 1
+                },
+                {
+                    question: "Which keyword is used to create a constant in JavaScript?",
+                    options: ["var", "let", "const", "constant"],
+                    correct: 2
+                },
+                {
+                    question: "What does JSON stand for?",
+                    options: ["JavaScript Object Notation", "JavaScript Online Notation", "Java Standard Output Network", "None of the above"],
+                    correct: 0
+                },
+                {
+                    question: "Which method converts a JSON string to a JavaScript object?",
+                    options: ["JSON.parse()", "JSON.stringify()", "JSON.convert()", "JSON.object()"],
+                    correct: 0
+                }
+            ],
+            python: [
+                {
+                    question: "What is the correct file extension for Python files?",
+                    options: [".pt", ".py", ".python", ".pyt"],
+                    correct: 1
+                },
+                {
+                    question: "Which keyword is used to create a function in Python?",
+                    options: ["function", "def", "func", "define"],
+                    correct: 1
+                },
+                {
+                    question: "What is the output of: print(type([]))?",
+                    options: ["<class 'list'>", "<class 'array'>", "<class 'dict'>", "<class 'tuple'>"],
+                    correct: 0
+                },
+                {
+                    question: "Which method is used to add an element to a list in Python?",
+                    options: ["add()", "append()", "insert()", "push()"],
+                    correct: 1
+                },
+                {
+                    question: "What is the correct syntax to create a dictionary in Python?",
+                    options: ["d = []", "d = {}", "d = ()", "d = <>"],
+                    correct: 1
+                },
+                {
+                    question: "Which operator is used for floor division in Python?",
+                    options: ["/", "//", "%", "**"],
+                    correct: 1
+                },
+                {
+                    question: "What is the output of: print(3 ** 2)?",
+                    options: ["6", "9", "5", "8"],
+                    correct: 1
+                },
+                {
+                    question: "Which keyword is used for exception handling in Python?",
+                    options: ["catch", "except", "error", "handle"],
+                    correct: 1
+                },
+                {
+                    question: "What is the correct way to create a tuple in Python?",
+                    options: ["t = []", "t = {}", "t = ()", "t = <>"],
+                    correct: 2
+                },
+                {
+                    question: "Which method is used to remove whitespace from both ends of a string?",
+                    options: ["trim()", "strip()", "remove()", "clean()"],
+                    correct: 1
+                }
+            ],
+            database: [
+                {
+                    question: "What does SQL stand for?",
+                    options: ["Structured Query Language", "Simple Query Language", "Standard Question Language", "System Query Language"],
+                    correct: 0
+                },
+                {
+                    question: "Which SQL statement is used to retrieve data from a database?",
+                    options: ["GET", "SELECT", "RETRIEVE", "FETCH"],
+                    correct: 1
+                },
+                {
+                    question: "Which command is used to add new records to a table?",
+                    options: ["ADD", "INSERT", "CREATE", "UPDATE"],
+                    correct: 1
+                },
+                {
+                    question: "What is a primary key in a database?",
+                    options: ["The first column in a table", "A unique identifier for records", "The most important data", "The table name"],
+                    correct: 1
+                },
+                {
+                    question: "Which SQL clause is used to filter records?",
+                    options: ["FILTER", "WHERE", "HAVING", "WHEN"],
+                    correct: 1
+                },
+                {
+                    question: "What does ACID stand for in database transactions?",
+                    options: ["Atomic, Consistent, Isolated, Durable", "All, Complete, Independent, Direct", "Atomic, Complete, Independent, Durable", "All, Consistent, Isolated, Direct"],
+                    correct: 0
+                },
+                {
+                    question: "Which type of join returns all records from both tables?",
+                    options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"],
+                    correct: 3
+                },
+                {
+                    question: "What is normalization in databases?",
+                    options: ["Making data bigger", "Organizing data to reduce redundancy", "Deleting old data", "Backing up data"],
+                    correct: 1
+                },
+                {
+                    question: "Which SQL statement is used to modify existing data?",
+                    options: ["MODIFY", "CHANGE", "UPDATE", "ALTER"],
+                    correct: 2
+                },
+                {
+                    question: "What is an index in a database?",
+                    options: ["The first row", "A data structure to improve query speed", "A backup copy", "A table counter"],
+                    correct: 1
+                }
+            ]
+        };
+
+        // Application State
+        let currentStudent = null;
+        let currentExam = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let examStartTime = null;
+        let timerInterval = null;
+        let timeRemaining = 900; // 15 minutes in seconds
+
+        // Screen Management
+        function showScreen(screenId) {
+            document.querySelectorAll('[id$="Screen"]').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // Login Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const student = {
+                id: document.getElementById('studentId').value,
+                name: document.getElementById('studentName').value,
+                email: document.getElementById('studentEmail').value
+            };
+            
+            currentStudent = db.addStudent(student);
+            document.getElementById('userDisplay').textContent = currentStudent.name;
+            document.getElementById('userDisplay').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            
+            updateDashboard();
+            showScreen('dashboardScreen');
+        });
+
+        // Logout Handler
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            currentStudent = null;
+            document.getElementById('loginForm').reset();
+            document.getElementById('userDisplay').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            showScreen('loginScreen');
+        });
+
+        // Update Dashboard
+        function updateDashboard() {
+            // Update attempt counts
+            document.getElementById('jsAttempts').textContent = db.getAllExamAttempts('javascript');
+            document.getElementById('pyAttempts').textContent = db.getAllExamAttempts('python');
+            document.getElementById('dbAttempts').textContent = db.getAllExamAttempts('database');
+            
+            // Update history table
+            const results = db.getStudentResults(currentStudent.id);
+            const historyTable = document.getElementById('historyTable');
+            
+            if (results.length === 0) {
+                historyTable.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-gray-500">No exam history yet. Start your first exam!</td></tr>';
+            } else {
+                historyTable.innerHTML = results.map(result => {
+                    const percentage = (result.score / result.totalQuestions) * 100;
+                    const status = percentage >= 70 ? 'Pass' : 'Fail';
+                    const statusColor = percentage >= 70 ? 'text-green-600' : 'text-red-600';
+                    
+                    return `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium text-gray-800">${result.examName}</td>
+                            <td class="px-6 py-4 text-gray-600">${new Date(result.date).toLocaleDateString()}</td>
+                            <td class="px-6 py-4 text-gray-800">${result.score}/${result.totalQuestions}</td>
+                            <td class="px-6 py-4 font-semibold ${statusColor}">${percentage.toFixed(1)}%</td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-sm font-semibold ${percentage >= 70 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">${status}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Select Exam
+        function selectExam(examType) {
+            currentExam = {
+                type: examType,
+                questions: questionBanks[examType],
+                name: examType === 'javascript' ? 'JavaScript Fundamentals' : 
+                      examType === 'python' ? 'Python Programming' : 'Database Management'
+            };
+            
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentExam.questions.length).fill(null);
+            examStartTime = Date.now();
+            timeRemaining = 900;
+            
+            document.getElementById('examTitle').textContent = currentExam.name;
+            document.getElementById('totalQuestions').textContent = currentExam.questions.length;
+            
+            createQuestionNavigation();
+            displayQuestion();
+            startTimer();
+            showScreen('examScreen');
+        }
+
+        // Timer
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        // Question Navigation
+        function createQuestionNavigation() {
+            const nav = document.getElementById('questionNav');
+            nav.innerHTML = currentExam.questions.map((_, index) => 
+                `<button onclick="jumpToQuestion(${index})" 
+                        class="question-nav-btn w-10 h-10 rounded-lg font-semibold transition ${
+                            userAnswers[index] !== null ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700'
+                        }" data-index="${index}">${index + 1}</button>`
+            ).join('');
+        }
+
+        // Display Question
+        function displayQuestion() {
+            const question = currentExam.questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            container.innerHTML = `
+                <h3 class="text-xl font-semibold text-gray-800 mb-6">${question.question}</h3>
+                <div class="space-y-3">
+                    ${question.options.map((option, index) => `
+                        <label class="flex items-center p-4 border-2 rounded-lg cursor-pointer transition hover:border-purple-500 ${
+                            userAnswers[currentQuestionIndex] === index ? 'border-purple-500 bg-purple-50' : 'border-gray-200'
+                        }">
+                            <input type="radio" name="answer" value="${index}" 
+                                   ${userAnswers[currentQuestionIndex] === index ? 'checked' : ''}
+                                   onchange="selectAnswer(${index})" class="mr-3 w-5 h-5 text-purple-600">
+                            <span class="text-gray-700">${option}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            
+            const progress = ((currentQuestionIndex + 1) / currentExam.questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            document.getElementById('prevBtn').style.display = currentQuestionIndex === 0 ? 'none' : 'block';
+            document.getElementById('nextBtn').style.display = currentQuestionIndex === currentExam.questions.length - 1 ? 'none' : 'block';
+            document.getElementById('submitBtn').style.display = currentQuestionIndex === currentExam.questions.length - 1 ? 'block' : 'none';
+        }
+
+        // Select Answer
+        function selectAnswer(answerIndex) {
+            userAnswers[currentQuestionIndex] = answerIndex;
+            updateQuestionNavigation();
+            displayQuestion();
+        }
+
+        // Update Question Navigation
+        function updateQuestionNavigation() {
+            document.querySelectorAll('.question-nav-btn').forEach((btn, index) => {
+                if (userAnswers[index] !== null) {
+                    btn.className = 'question-nav-btn w-10 h-10 rounded-lg font-semibold transition bg-green-500 text-white';
+                } else {
+                    btn.className = 'question-nav-btn w-10 h-10 rounded-lg font-semibold transition bg-gray-200 text-gray-700';
+                }
+            });
+        }
+
+        // Navigation Functions
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentExam.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestionIndex = index;
+            displayQuestion();
+        }
+
+        // Submit Exam
+        function submitExam() {
+            clearInterval(timerInterval);
+            
+            const timeTaken = 900 - timeRemaining;
+            let correctAnswers = 0;
+            let wrongAnswers = 0;
+            let unanswered = 0;
+            
+            const reviewHTML = currentExam.questions.map((q, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.correct;
+                
+                if (userAnswer === null) {
+                    unanswered++;
+                } else if (isCorrect) {
+                    correctAnswers++;
+                } else {
+                    wrongAnswers++;
+                }
+                
+                return `
+                    <div class="border-l-4 ${isCorrect ? 'border-green-500 bg-green-50' : userAnswer === null ? 'border-gray-500 bg-gray-50' : 'border-red-500 bg-red-50'} p-4 rounded">
+                        <div class="font-semibold text-gray-800 mb-2">Question ${index + 1}: ${q.question}</div>
+                        <div class="text-sm space-y-1">
+                            ${userAnswer !== null ? `<div class="text-gray-600">Your answer: <span class="${isCorrect ? 'text-green-600' : 'text-red-600'} font-semibold">${q.options[userAnswer]}</span></div>` : '<div class="text-gray-600">Not answered</div>'}
+                            ${!isCorrect ? `<div class="text-green-600">Correct answer: <span class="font-semibold">${q.options[q.correct]}</span></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            const percentage = (correctAnswers / currentExam.questions.length) * 100;
+            
+            // Save to database
+            const result = {
+                studentId: currentStudent.id,
+                studentName: currentStudent.name,
+                examType: currentExam.type,
+                examName: currentExam.name,
+                score: correctAnswers,
+                totalQuestions: currentExam.questions.length,
+                percentage: percentage,
+                timeTaken: timeTaken,
+                date: new Date().toISOString()
+            };
+            
+            db.addExamResult(result);
+            
+            // Get statistics
+            const allResults = db.getStudentResults(currentStudent.id).filter(r => r.examType === currentExam.type);
+            const attemptCount = allResults.length;
+            const bestScore = Math.max(...allResults.map(r => r.score));
+            const avgScore = (allResults.reduce((sum, r) => sum + r.score, 0) / attemptCount).toFixed(1);
+            
+            // Display results
+            document.getElementById('finalScore').textContent = `${correctAnswers}/${currentExam.questions.length}`;
+            document.getElementById('finalPercentage').textContent = percentage.toFixed(1) + '%';
+            document.getElementById('timeTaken').textContent = `${Math.floor(timeTaken / 60)}:${(timeTaken % 60).toString().padStart(2, '0')}`;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            document.getElementById('unansweredCount').textContent = unanswered;
+            document.getElementById('totalAttempts').textContent = attemptCount;
+            document.getElementById('bestScore').textContent = bestScore;
+            document.getElementById('avgScore').textContent = avgScore;
+            document.getElementById('answerReview').innerHTML = reviewHTML;
+            
+            showScreen('resultsScreen');
+        }
+
+        // Back to Dashboard
+        function backToDashboard() {
+            updateDashboard();
+            showScreen('dashboardScreen');
+        }
+
+        // Retake Exam
+        function retakeExam() {
+            selectExam(currentExam.type);
+        }
+    </script>
+</body>
+</html>
+```
